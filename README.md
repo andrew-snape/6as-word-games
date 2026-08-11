@@ -176,6 +176,47 @@ before time's up counts as a win, running out of time counts as a loss (see
 "Streak tracking" below). Note that hitting "New Puzzle" mid-round doesn't
 count as a loss -- only the two natural end states do.
 
+## Adding a new Crossword unit
+
+Create `games/crossword/units/unitN.json` with a clue for every word:
+
+```json
+{
+  "unitName": "Term 3 Week 5 Spelling",
+  "entries": [
+    { "word": "OCEAN", "clue": "A large body of salt water" },
+    { "word": "TIGER", "clue": "A large striped wild cat" },
+    { "word": "PLANT", "clue": "Something that grows in soil and needs sunlight" },
+    { "word": "STORM", "clue": "Heavy rain, wind, and thunder" },
+    { "word": "CHAIR", "clue": "Furniture you sit on" }
+  ]
+}
+```
+
+Then add it to `games/crossword/units/index.json` the same way as a Wordle
+unit. Unlike Wordle, Crossword needs a teacher-written (or Claude-drafted,
+teacher-reviewed) clue for each word -- the layout is generated
+automatically, but only good clues make it playable. Aim for at least 4-5
+words with some shared letters (e.g. common vowels) so they interlock well;
+a word that shares no letters with anything else still works but gets
+dropped in below the main grid instead of crossing it.
+
+### How Crossword works
+
+- On page load, words are arranged into a crossword grid automatically --
+  the longest word is placed first, then each other word is slotted in
+  wherever it shares a letter with an already-placed word, preferring
+  placements with the most crossings. "New Puzzle" reshuffles the word
+  order and regenerates a different layout from the same clue list.
+- Tap a cell (or a clue) to select it; tap the same cell again to switch
+  between its across and down word. Type with a physical keyboard or the
+  on-screen keyboard; arrow keys move between cells.
+- A word is checked automatically as soon as it's fully filled in --
+  correct ones turn green and their clue gets struck through. Press
+  "Check" to flag any completed-but-wrong word. "Reveal" fills in every
+  answer and counts as a loss for the streak; filling the whole grid
+  correctly counts as a win.
+
 ## Current units
 
 - **Wordle**: General Words, Maths Words, Sharing the Planet: Market Words,
@@ -184,6 +225,7 @@ count as a loss -- only the two natural end states do.
 - **Connections**: Sharing the Planet: What's My Business?
 - **Word Search**: Sharing the Planet: What's My Business?
 - **Word Hunt**: General & Maths Words
+- **Crossword**: General Vocabulary
 
 The "Sharing the Planet" units are drawn from the Year 6 "What's My Business?"
 unit of inquiry (social enterprise, ALWS partnerships, global citizenship).
@@ -220,11 +262,12 @@ on-screen theme, so they don't waste ink.
 
 ## Streak tracking
 
-Wordle, Anagram Scramble, Connections, and Word Hunt track a simple per-device win streak
-(played / current streak / best streak) via `localStorage` -- no login or
-account needed, and it resets if a student switches devices. Word Search
-doesn't have one, since it has no win/lose state to track. The shared logic
-lives in `stats.js` (`Stats.record(gameKey, won)` / `Stats.get(gameKey)`).
+Wordle, Anagram Scramble, Connections, Word Hunt, and Crossword track a simple
+per-device win streak (played / current streak / best streak) via
+`localStorage` -- no login or account needed, and it resets if a student
+switches devices. Word Search doesn't have one, since it has no win/lose
+state to track. The shared logic lives in `stats.js`
+(`Stats.record(gameKey, won)` / `Stats.get(gameKey)`).
 
 ## Validating unit files
 

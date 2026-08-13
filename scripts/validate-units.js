@@ -19,7 +19,7 @@ function rel(p) {
   return path.relative(ROOT, p);
 }
 
-const GAME_KEYS = ['wordle', 'anagram', 'connections', 'wordsearch', 'wordhunt'];
+const GAME_KEYS = ['wordle', 'anagram', 'connections', 'wordsearch', 'wordhunt', 'crossword'];
 
 function findUnitFiles(gameDir) {
   const unitsDir = path.join(ROOT, 'games', gameDir, 'units');
@@ -152,6 +152,39 @@ function validateConnections(filePath, data) {
   }
 }
 
+function validateCrossword(filePath, data) {
+  const f = rel(filePath);
+  if (typeof data.unitName !== 'string' || !data.unitName.trim()) {
+    errors.push(`${f}: missing or empty "unitName"`);
+  }
+  if (!Array.isArray(data.entries) || data.entries.length === 0) {
+    errors.push(`${f}: "entries" must be a non-empty array of { word, clue }`);
+    return;
+  }
+
+  const seen = new Set();
+  data.entries.forEach((entry, i) => {
+    const label = `${f}: entry ${i + 1}`;
+    if (typeof entry.word !== 'string' || !WORD_RE.test(entry.word)) {
+      errors.push(`${label}: "word" must contain only letters (no spaces/punctuation/numbers)`);
+    } else {
+      if (entry.word.length < 2) {
+        errors.push(`${label}: word "${entry.word}" is too short to cross another word`);
+      }
+      const upper = entry.word.toUpperCase();
+      if (seen.has(upper)) warnings.push(`${f}: word "${entry.word}" appears more than once`);
+      seen.add(upper);
+    }
+    if (typeof entry.clue !== 'string' || !entry.clue.trim()) {
+      errors.push(`${label}: missing or empty "clue"`);
+    }
+  });
+
+  if (data.entries.length < 4) {
+    warnings.push(`${f}: only ${data.entries.length} word(s) -- a crossword this small may not interlock well`);
+  }
+}
+
 function validateGridGame(filePath, data, { requireGridSize }) {
   const f = rel(filePath);
   if (typeof data.unitName !== 'string' || !data.unitName.trim()) {
@@ -256,6 +289,10 @@ function main() {
   for (const filePath of findUnitFiles('wordhunt')) {
     const data = readJSON(filePath);
     if (data) validateGridGame(filePath, data, { requireGridSize: true });
+  }
+  for (const filePath of findUnitFiles('crossword')) {
+    const data = readJSON(filePath);
+    if (data) validateCrossword(filePath, data);
   }
 
   for (const game of GAME_KEYS) {

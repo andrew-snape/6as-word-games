@@ -1,0 +1,15 @@
+{
+  "unitName": "General Vocabulary",
+  "entries": [
+    { "word": "BRAVE", "clue": "Not afraid; showing courage" },
+    { "word": "DREAM", "clue": "Images and thoughts you have while asleep" },
+    { "word": "HAPPY", "clue": "Feeling joyful or pleased" },
+    { "word": "LEARN", "clue": "To gain new knowledge or a skill" },
+    { "word": "QUIET", "clue": "Making very little noise" },
+    { "word": "SMILE", "clue": "What your face does when you're happy" },
+    { "word": "STORY", "clue": "A tale that's told or written" },
+    { "word": "THINK", "clue": "To use your mind to consider something" },
+    { "word": "WORLD", "clue": "The Earth, with all its countries and people" },
+    { "word": "TRUST", "clue": "Firm belief in someone's honesty" }
+  ]
+}
